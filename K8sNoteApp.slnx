@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Dockerfile" />
+    <File Path="k8s/app.yaml" />
+    <File Path="k8s/configmap.yaml" />
+    <File Path="k8s/hpa.yaml" />
+    <File Path="k8s/ingress.yaml" />
+    <File Path="k8s/pvc.yaml" />
+    <File Path="k8s/redis.yaml" />
+    <File Path="k8s/secret.yaml" />
+  </Folder>
+  <Project Path="K8sNoteApp.API/K8sNoteApp.API.csproj" />
+</Solution>

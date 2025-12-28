@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: noteapp-config
+data:
+  # Uygulamanın dinleyeceği port ayarı (Gizli değil ama ayar)
+  ASPNETCORE_URLS: "http://+:8080s"

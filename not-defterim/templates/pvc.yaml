@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-pvc # Fişimizin adı
+spec:
+  accessModes:
+    - ReadWriteOnce # Sadece bir pod yazabilir
+  resources:
+    requests:
+      storage: 1Gi # 1 Gigabyte yer istiyorum

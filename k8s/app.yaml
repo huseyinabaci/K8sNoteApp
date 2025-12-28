@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: noteapp-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: noteapp
+  template:
+    metadata:
+      labels:
+        app: noteapp
+    spec:
+      containers:
+      - name: noteapp
+        image: k8s-note-app:v1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+  # 1. Liveness Probe (Yaşıyor musun?)
+        # Eğer bu cevap vermezse Kubernetes podu ÖLDÜRÜR ve yenisini başlatır.
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10   # Uygulamanın açılması için 10sn süre tanı
+          periodSeconds: 15         # Her 15 saniyede bir kontrol et
+
+        # 2. Readiness Probe (Hazır mısın?)
+        # Eğer bu cevap vermezse Kubernetes TRAFİĞİ KESER (Müşteri göndermez).
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5    # 5. saniyeden itibaren sormaya başla
+          periodSeconds: 10         # Her 10 saniyede bir kontrol et
+        resources:
+          requests:
+            cpu: "100m"
+          limits:
+            cpu: "250m"
+        
+        # --- DEĞİŞİKLİK BURADA BAŞLIYOR ---
+        env:
+        # 1. ConfigMap'ten veri çekme (URL)
+        - name: ASPNETCORE_URLS
+          valueFrom:
+            configMapKeyRef:
+              name: noteapp-config  # ConfigMap dosyasındaki isim
+              key: ASPNETCORE_URLS  # İçindeki değişken adı
+
+        # 2. Secret'tan veri çekme (Redis Bağlantısı)
+        - name: RedisConnection
+          valueFrom:
+            secretKeyRef:
+              name: noteapp-secret  # Secret dosyasındaki isim
+              key: RedisConnection  # İçindeki değişken adı
+        # --- DEĞİŞİKLİK BURADA BİTİYOR ---
+
+
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: noteapp-deployment
+# spec:
+#   replicas: 1 # Başlangıçta 1 tane olsun, HPA artıracak
+#   selector:
+#     matchLabels:
+#       app: noteapp
+#   template:
+#     metadata:
+#       labels:
+#         app: noteapp
+#     spec:
+#       containers:
+#       - name: noteapp
+#         image: k8s-note-app:v1
+#         imagePullPolicy: IfNotPresent
+#         ports:
+#         - containerPort: 8080
+#         # --- YENİ EKLENEN KISIM BAŞLANGIÇ ---
+#         resources:
+#           requests:
+#             cpu: "100m"  # Kubernetes'ten en az 0.1 çekirdek istiyorum
+#           limits:
+#             cpu: "250m"  # En fazla 0.25 çekirdek kullanabilirim (Zorlarsam HPA devreye girsin)
+#         # --- YENİ EKLENEN KISIM BİTİŞ ---
+#         env:
+#         - name: RedisConnection
+#           value: "redis-service:6379"
+#         - name: ASPNETCORE_URLS
+#           value: "http://+:8080"
+
+
+#           apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: noteapp-deployment
+# spec:
+#   replicas: 2
+#   selector:
+#     matchLabels:
+#       app: noteapp
+#   template:
+#     metadata:
+#       labels:
+#         app: noteapp
+#     spec:
+#       containers:
+#       - name: noteapp
+#         image: k8s-note-app:v1
+#         imagePullPolicy: IfNotPresent
+#         ports:
+#         - containerPort: 8080
+#         env:
+#         # 1. Redis ayarı (zaten vardı)
+#         - name: RedisConnection
+#           value: "redis-service:6379"
+        
+#         # 2. YENİ EKLENECEK KISIM (Hayat kurtaran ayar)
+#         # Uygulamayı 8080 portundan HTTP olarak dinlemeye zorlar.
+#         - name: ASPNETCORE_URLS
+#           value: "http://+:8080"
+# ---
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: noteapp-service
+# spec:
+#   type: NodePort
+#   selector:
+#     app: noteapp
+#   ports:
+#     - protocol: TCP
+#       port: 80
+#       targetPort: 8080 # Yukarıdaki 8080 ile eşleşmeli
+#       nodePort: 30001z

@@ -1,0 +1,12 @@
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: noteapp-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: noteapp-deployment # Hangi Deployment'ı izleyecek?
+  minReplicas: 1            # Yük yoksa 1 taneye düş
+  maxReplicas: 10           # Dünya yıkılsa bile 10'u geçme (Fatura koruması)
+  targetCPUUtilizationPercentage: 50 # CPU limiti %50'yi geçerse yeni pod aç!
