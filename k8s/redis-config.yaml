@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-config
+data:
+  redis.conf: |
+    # Standart ayarlar
+    appendonly yes
+    protected-mode no
+    dir /data
+  
+  init.sh: |
+    #!/bin/bash
+    # Pod ismini kontrol et (hostname)
+    # Eğer ismim "redis-0" ile bitiyorsa ben Master'ım
+    if [[ $(hostname) =~ -0$ ]]; then
+      echo "Ben MASTER (redis-0) poduyum."
+      cp /config/redis.conf /data/redis.conf
+    else
+      echo "Ben REPLICA poduyum. Ustam: redis-0"
+      cp /config/redis.conf /data/redis.conf
+      # Config dosyasına "replicaof" satırını ekle
+      echo "replicaof redis-0.redis-service 6379" >> /data/redis.conf
+    fi

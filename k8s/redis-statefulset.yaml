@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+spec:
+  serviceName: "redis-service"
+  replicas: 3  # 1 Master (redis-0) + 1 Replica (redis-1)
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+      - name: redis
+        image: redis:alpine
+        # --- DÜZELTME BURADA ---
+        # Scripti "/config/init.sh" diye çağırmıyoruz (Windows hatası veriyor).
+        # "sh /config/init.sh" diyerek dosyayı okutuyoruz.
+        command: ["sh", "-c", "sh /config/init.sh && redis-server /data/redis.conf"]
+        ports:
+        - containerPort: 6379
+        volumeMounts:
+        - name: redis-data
+          mountPath: "/data"
+        - name: config
+          mountPath: "/config"
+      volumes:
+      - name: config
+        configMap:
+          name: redis-config
+          defaultMode: 0755
+  volumeClaimTemplates:
+  - metadata:
+      name: redis-data
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 1Gi
